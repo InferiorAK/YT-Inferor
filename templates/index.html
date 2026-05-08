@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YT-Inferor — Educational Downloader</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-mark">▶</span>
+      <span class="logo-text">YT-<span>Inferor</span></span>
+    </div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/InferiorAK/YT-Inferor" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>YT-Inferor: Download YouTube Media</h1>
+      <p class="subtitle">
+        Fast YouTube downloader with yt-dlp backend. Drop a YouTube link, get all available
+        MP4 video qualities, plus MP3 / M4A audio extractions.
+      </p>
+
+      <form id="grabber" class="grabber" autocomplete="off">
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" class="ic"><path fill="currentColor" d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path fill="currentColor" d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 1 0 7.07 7.07l1.5-1.5"/></svg>
+          <input
+            id="url"
+            type="url"
+            required
+            placeholder="https://www.youtube.com/watch?v=..."
+            spellcheck="false"
+          />
+          <button type="button" id="paste" class="paste-btn" title="Paste from clipboard">Paste</button>
+        </div>
+
+        <div class="options">
+          <label class="opt">
+            <span>Mode</span>
+            <select id="mode">
+              <option value="video">Video</option>
+              <option value="audio">Audio only</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Video quality</span>
+            <select id="quality">
+              <option value="max">Max available</option>
+              <option value="2160">2160p (4K)</option>
+              <option value="1440">1440p (2K)</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+              <option value="240">240p</option>
+              <option value="144">144p</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Audio format</span>
+            <select id="aformat">
+              <option value="mp3">MP3</option>
+              <option value="m4a">M4A</option>
+              <option value="wav">WAV</option>
+            </select>
+          </label>
+          <label class="opt">
+            <span>Audio bitrate</span>
+            <select id="abitrate">
+              <option value="320">320 kbps (High)</option>
+              <option value="192">192 kbps (Medium)</option>
+              <option value="128" selected>128 kbps (Low)</option>
+              <option value="96">96 kbps (Very low)</option>
+            </select>
+          </label>
+        </div>
+
+        <button class="cta" type="submit" id="go">
+          <span class="cta-text">Fetch download links</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="status" class="status hidden"></div>
+      <div id="result" class="result hidden"></div>
+
+      <!-- Download Progress Modal -->
+      <div id="progressModal" class="progress-modal hidden">
+        <div class="progress-content">
+          <div class="progress-spinner">
+            <svg class="spinner-circle" viewBox="0 0 50 50">
+              <circle class="spinner-path" cx="25" cy="25" r="20" fill="none" stroke-width="2"></circle>
+            </svg>
+          </div>
+          <h3>Processing</h3>
+          <p id="progressText">Downloading and converting your file...</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="progress-stats" id="progressStats">Please wait</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="info">
+      <h2>How this works</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="num">01</div>
+          <h3>yt-dlp backend</h3>
+          <p>Your browser sends the YouTube URL to a Flask backend. The server uses yt-dlp to extract all available video qualities and audio formats.</p>
+        </div>
+        <div class="card">
+          <div class="num">02</div>
+          <h3>All formats extracted</h3>
+          <p>The server scans the video's metadata and lists every available resolution (144p to 1080p+), plus multiple audio formats (MP3, M4A, WAV, etc.).</p>
+        </div>
+        <div class="card">
+          <div class="num">03</div>
+          <h3>Fast direct download</h3>
+          <p>When you click a format, the server downloads from YouTube using yt-dlp, merges video+audio without re-encoding, and streams the MP4 file to your browser.</p>
+        </div>
+      </div>
+
+
+    </section>
+
+    <section id="about" class="info">
+      <h2>About</h2>
+      <p>
+        <strong>YT-Inferor</strong> is a fast, lightweight YouTube downloader built with <code>yt-dlp</code> 
+        backend and Flask. It extracts available formats dynamically and merges video + audio 
+        into MP4 without re-encoding for speed.
+      </p>
+      <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--muted);">
+        Built by <strong>InferiorAK</strong> • Open source on <a href="https://github.com/InferiorAK/YT-Inferor" style="color: var(--accent);">GitHub</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built for learning. <span class="dot">•</span> Powered by yt-dlp. <span class="dot">•</span> Flask backend. <span class="dot">•</span> No tracking.</p>
+  </footer>
+
+  <script>
+(() => {
+  'use strict';
+
+  const form = document.getElementById('grabber');
+  const urlInput = document.getElementById('url');
+  const pasteBtn = document.getElementById('paste');
+  const goBtn = document.getElementById('go');
+  const statusEl = document.getElementById('status');
+  const resultEl = document.getElementById('result');
+
+  const qualitySel = document.getElementById('quality');
+  const aFmtSel = document.getElementById('aformat');
+  const abitrateSel = document.getElementById('abitrate');
+  const modeSel = document.getElementById('mode');
+
+  const YT_REGEX = /^(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)\/.+/i;
+
+  function setStatus(msg, kind = 'info') {
+    statusEl.textContent = msg;
+    statusEl.className = `status ${kind}`;
+    statusEl.classList.remove('hidden');
+  }
+
+  function clearStatus() {
+    statusEl.classList.add('hidden');
+  }
+
+  function clearResult() {
+    resultEl.classList.add('hidden');
+    resultEl.innerHTML = '';
+  }
+
+  function setLoading(on) {
+    goBtn.classList.toggle('loading', on);
+    goBtn.disabled = on;
+  }
+
+  function isValidYTUrl(u) {
+    try {
+      new URL(u);
+    } catch {
+      return false;
+    }
+    return YT_REGEX.test(u.trim());
+  }
+
+  function safeFilename(name) {
+    return (name || 'download')
+      .replace(/[\\/:"*?<>|]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120);
+  }
+
+  async function extractFormats(youtubeUrl) {
+    const response = await fetch('/api/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: youtubeUrl })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    return await response.json();
+  }
+
+  function showProgress(text = 'Downloading and converting your file...') {
+    const modal = document.getElementById('progressModal');
+    const textEl = document.getElementById('progressText');
+    const fillEl = document.getElementById('progressFill');
+    
+    textEl.textContent = text;
+    fillEl.style.width = '5%';
+    modal.classList.remove('hidden');
+    
+    // Simulate progress with random increments until real progress is available
+    let currentWidth = 5;
+    const progressInterval = setInterval(() => {
+      const increment = Math.random() * 15 + 5;
+      currentWidth = Math.min(currentWidth + increment, 85);
+      fillEl.style.width = currentWidth + '%';
+    }, 300);
+    
+    return {
+      setProgress: (percent) => {
+        const bounded = Math.max(5, Math.min(percent, 99));
+        currentWidth = Math.max(currentWidth, bounded);
+        fillEl.style.width = currentWidth + '%';
+      },
+      close: () => {
+        clearInterval(progressInterval);
+        fillEl.style.width = '100%';
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          fillEl.style.width = '0%';
+        }, 500);
+      }
+    };
+  }
+
+  async function downloadFileWithProgress(url, filename, progressText) {
+    const progress = showProgress(progressText);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        let errorText = `HTTP ${response.status}`;
+        try {
+          const payload = await response.json();
+          errorText = payload.error || payload.code || errorText;
+        } catch {}
+        throw new Error(errorText);
+      }
+
+      const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+      if (response.body && contentLength > 0) {
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          progress.setProgress((received / contentLength) * 100);
+        }
+        const blob = new Blob(chunks);
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || 'download';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } else {
+        const blob = await response.blob();
+        progress.setProgress(95);
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename || 'download';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      }
+      progress.close();
+    } catch (err) {
+      progress.close();
+      setStatus(`Download failed: ${err.message || 'Unknown error'}`, 'error');
+    }
+  }
+
+    function renderItem({ tag, name, sub, url, filename }) {
+    const item = document.createElement('div');
+    item.className = 'dl-item';
+    item.innerHTML = `
+      <div class="dl-info">
+        <div>
+          <span class="dl-tag ${tag === 'AUDIO' ? 'tag-audio' : 'tag-video'}">${tag}</span>
+          <span class="dl-name"></span>
+        </div>
+        <div class="dl-sub"></div>
+      </div>
+      <a class="dl-btn" target="_blank" rel="noopener noreferrer">Download</a>
+    `;
+    item.querySelector('.dl-name').textContent = name;
+    item.querySelector('.dl-sub').textContent = sub;
+
+    const link = item.querySelector('.dl-btn');
+    link.href = url;
+    if (filename) link.setAttribute('download', filename);
+    
+    // Show progress until actual request finishes
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const progressText = tag === 'AUDIO' 
+        ? `Converting to ${name}...` 
+        : `Downloading ${name}...`;
+      await downloadFileWithProgress(url, filename, progressText);
+    });
+    
+    return item;
+  }
+
+  function renderResult(payload, sourceUrl) {
+    const { title, formats, ffmpeg_available, os_type, cache_key } = payload;
+    resultEl.innerHTML = '';
+    resultEl.classList.remove('hidden');
+
+    const head = document.createElement('div');
+    head.innerHTML = `
+      <h3>Available Downloads</h3>
+      <p class="meta">Title: <span class="mono"></span></p>
+    `;
+    head.querySelector('.mono').textContent = title;
+    resultEl.appendChild(head);
+
+    // Show FFmpeg warning on all OS when unavailable
+    if (!ffmpeg_available) {
+      const warning = document.createElement('div');
+      warning.style.cssText = 'background: #fff3cd; border: 1px solid #ffc107; padding: 10px; margin: 10px 0; border-radius: 4px; color: #333;';
+      warning.innerHTML = `
+        <strong>⚠️ FFmpeg not found:</strong> Only pre-combined formats available. 
+        Install FFmpeg for all quality options.
+      `;
+      resultEl.appendChild(warning);
+    }
+
+    const list = document.createElement('div');
+    list.className = 'dl-list';
+
+    const bitrate = abitrateSel.value;
+    const selectedAudioFmt = aFmtSel.value;
+    const qualityFilter = qualitySel.value;
+    const mode = modeSel.value;
+    const videoFormats = {};
+    const audioFormats = [];
+
+    // Group formats
+    formats.forEach((fmt) => {
+      if (fmt.type === 'video') {
+        videoFormats[fmt.resolution] = { 
+          id: fmt.id, 
+          resolution: fmt.resolution,
+          combined: fmt.combined 
+        };
+      } else {
+        audioFormats.push({ id: fmt.id, format: fmt.format });
+      }
+    });
+
+    // Apply mode filter
+    if (mode === 'video') {
+      // Without FFmpeg, show only pre-combined video formats (usually 360p)
+      let videoResolutions = Object.keys(videoFormats);
+      if (!ffmpeg_available) {
+        videoResolutions = videoResolutions.filter(res => videoFormats[res].combined);
+      }
+      
+      videoResolutions = videoResolutions.sort((a, b) => parseInt(b) - parseInt(a));
+      
+      if (qualityFilter !== 'max') {
+        videoResolutions = videoResolutions.filter(res => res === qualityFilter + 'p');
+      }
+
+      if (videoResolutions.length === 0) {
+        list.appendChild(renderItem({
+          tag: 'INFO',
+          name: 'No video formats available',
+          sub: 'This video may not have pre-combined formats. Try Audio-only mode.'
+        }));
+      } else {
+        videoResolutions.forEach((res) => {
+          const fmt = videoFormats[res];
+          const downloadUrl = `/api/download?url=${encodeURIComponent(sourceUrl)}&format=${encodeURIComponent(fmt.id)}&mode=${encodeURIComponent(mode)}&bitrate=${bitrate}&cache_key=${encodeURIComponent(cache_key || '')}`;
+          
+          list.appendChild(renderItem({
+            tag: 'VIDEO',
+            name: `${res} MP4`,
+            sub: `${res} • Full video with audio`,
+            url: downloadUrl,
+            filename: safeFilename(title) + '_' + res + '.mp4'
+          }));
+        });
+      }
+    }
+
+    if (mode === 'audio') {
+      // In audio mode, show all available audio formats
+      audioFormats.forEach((audio) => {
+        const downloadUrl = `/api/download?url=${encodeURIComponent(sourceUrl)}&format=${encodeURIComponent(audio.id)}&bitrate=${bitrate}&cache_key=${encodeURIComponent(cache_key || '')}`;
+        list.appendChild(renderItem({
+          tag: 'AUDIO',
+          name: audio.format,
+          sub: `${bitrate} kbps • Audio only`,
+          url: downloadUrl,
+          filename: safeFilename(title) + '.' + audio.id
+        }));
+      });
+    }
+
+    resultEl.appendChild(list);
+  }
+
+  pasteBtn.addEventListener('click', async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        urlInput.value = txt.trim();
+        urlInput.focus();
+      }
+    } catch {
+      setStatus('Clipboard access blocked. Paste manually with Ctrl+V.', 'error');
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearStatus();
+    clearResult();
+
+    const url = urlInput.value.trim();
+    if (!isValidYTUrl(url)) {
+      setStatus('Please paste a valid YouTube URL.', 'error');
+      return;
+    }
+
+    setLoading(true);
+    setStatus('Extracting formats…', 'info');
+
+    try {
+      const payload = await extractFormats(url);
+      clearStatus();
+      renderResult(payload, url);
+      setStatus('Ready to download. Select format and click Download.', 'success');
+    } catch (err) {
+      console.error(err);
+      const errMsg = err.message || 'Unknown error';
+      
+      // Detect rate-limiting or bot detection
+      if (errMsg.includes('429') || errMsg.includes('Too Many Requests') || errMsg.includes('rate limit')) {
+        setStatus(
+          '⏳ YouTube rate-limited. Please wait 5-10 minutes and try again, or use a different video URL.',
+          'error'
+        );
+      } else if (errMsg.includes('Only images are available') || errMsg.includes('challenge') || errMsg.includes('bot')) {
+        setStatus(
+          '🤖 YouTube detected automated access. Please wait a few minutes and try a different video URL, or use an incognito browser tab.',
+          'error'
+        );
+      } else {
+        setStatus(
+          `Failed: ${errMsg}. Make sure the video is public and accessible.`,
+          'error'
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  window.addEventListener('load', () => {
+    const h = location.hash;
+    if (h && h.length > 5) {
+      const m = decodeURIComponent(h.slice(1));
+      if (isValidYTUrl(m)) urlInput.value = m;
+    }
+  });
+})();
+  </script>
+</body>
+</html>
