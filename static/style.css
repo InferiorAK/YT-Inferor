@@ -53,6 +53,7 @@ code, .mono { font-family: 'JetBrains Mono', monospace; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   padding: 1.2rem 2rem;
   max-width: 1200px;
   margin: 0 auto;
@@ -243,6 +244,7 @@ main { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 }
 .dl-item:hover { border-color: var(--accent); transform: translateX(2px); }
 .dl-info { display: flex; flex-direction: column; gap: .2rem; }
+.dl-info { min-width: 0; }
 .dl-tag {
   display: inline-block;
   font-size: .7rem;
@@ -256,6 +258,7 @@ main { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 4rem; }
 .tag-video { background: rgba(91,140,255,0.2); color: #a8c0ff; }
 .tag-audio { background: rgba(41,211,152,0.2); color: #6ce4b5; }
 .dl-name { font-weight: 600; }
+.dl-name { word-break: break-word; }
 .dl-sub { color: var(--muted); font-size: .82rem; }
 .dl-btn {
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -329,11 +332,88 @@ footer {
 }
 .dot { opacity: .5; margin: 0 .4rem; }
 
+@media (max-width: 900px) {
+  .topbar {
+    padding: 1rem 1.25rem;
+  }
+
+  .topbar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+    justify-content: flex-end;
+  }
+
+  .topbar nav a {
+    margin-left: 0;
+  }
+
+  main {
+    padding: 0 1rem 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .7rem;
+  }
+
+  .topbar nav {
+    justify-content: flex-start;
+  }
+
+  .hero {
+    padding: 2rem 0 1.5rem;
+  }
+
+  .subtitle {
+    margin: .9rem auto 1.5rem;
+  }
+
+  .grabber,
+  .result {
+    padding: 1rem;
+  }
+
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
-  .topbar nav a { margin-left: 1rem; font-size: .9rem; }
-  .options { grid-template-columns: 1fr 1fr; }
+  .topbar nav a { font-size: .9rem; }
+
+  .input-wrap {
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .6rem .6rem .6rem .8rem;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    padding: .6rem 0;
+  }
+
+  .paste-btn {
+    width: 100%;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+
   .dl-item { flex-direction: column; align-items: flex-start; gap: .8rem; }
   .dl-btn { width: 100%; text-align: center; }
+
+  .info {
+    margin-top: 3rem;
+  }
 }
 
 /* Progress Modal */
