@@ -12,7 +12,7 @@
 [![FFmpeg](https://img.shields.io/badge/FFmpeg-Optional%20(Recommended)-007808?style=flat-square&logo=ffmpeg&logoColor=white)](https://ffmpeg.org/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-[![Views](https://komarev.com/ghpvc/?username=YT-Inferor&label=Repository%20Views&color=0e75b6&style=flat)](https://github.com/InferiorAK/YT-Inferor)
+[![Views](https://visitor-badge.laobi.icu/badge?page_id=YT-Inferor)](https://github.com/InferiorAK/YT-Inferor)
 [![Stars](https://img.shields.io/github/stars/InferiorAK/YT-Inferor?style=flat-square&logo=github)](https://github.com/InferiorAK/YT-Inferor)
 [![Forks](https://img.shields.io/github/forks/InferiorAK/YT-Inferor?style=flat-square&logo=github)](https://github.com/InferiorAK/YT-Inferor)
 
